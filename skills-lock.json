@@ -1,0 +1,14 @@
+{
+  "skills": {
+    "sqlite-database-expert": {
+      "commit": "dcc4c2f81608ccc10d21e920e6552f09aae0b813",
+      "computedHash": "2be81a8097f85da780dbb5a61af70859854b3516099ce9039cc0ee356443d8fa",
+      "installMode": "copy",
+      "skillName": "SQLite Database Expert",
+      "skillPath": "skills/sqlite/SKILL.md",
+      "source": "martinholovsky/claude-skills-generator",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
