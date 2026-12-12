@@ -40,6 +40,7 @@ with those, the project documents win.
 | `ai-agent-testing` | Broad agent tests: goals, state, planning, recovery, safety boundaries. | Copied from the system skill store (`~/.agents/skills/ai-agent-testing`). |
 | `agent-evals-reinforcement` | Trajectory scoring and prompt/policy optimization loop for improving evaluator pass rates. Advanced — use only if the evaluator loop needs it. | Copied from the system skill store (`~/.agents/skills/agent-evals-reinforcement`). |
 | `agent-long-running-testing` | Checkpoint/resume/cancel/duplicate/timeout discipline for the long 500-case hybrid run. | Copied from the system skill store (`~/.agents/skills/agent-long-running-testing`). |
+| `deep-research` | Citation-tracked deep research for competition, problem-mechanics, architecture, and evaluator questions — evidence-backed reports in `research/` instead of guesses. Load whenever a question needs multi-source research for better practice. | Copied from the system skill store (`~/.agents/skills/deep-research`), incl. methodology/report-assembly reference files, templates, and validation scripts. Participant-approved exception above the 30 cap (31 total). |
 
 ## Missing skills: searched and installed
 
@@ -67,8 +68,9 @@ for this batch use case; its focus is large-document extraction),
 `security-best-practices` (its references target Django/FastAPI/Flask/JS web
 frameworks, not this Python batch agent; `secrets-exposure-review` covers the
 packaging need), and `brainstorming` (load from the system store if a future
-turn actually needs it). This folder is capped at 30 skills (currently at
-cap): replace an existing skill rather than adding beyond it. No multimodal/vision skill exists in the system
+turn actually needs it). This folder is capped at 30 skills with one
+participant-approved exception (`deep-research`, 31 total): replace an
+existing skill rather than adding any other beyond the cap. No multimodal/vision skill exists in the system
 store; creative inspection for this project uses the ads/media tags and video
 segment metrics in the provided SQLite stores.
 

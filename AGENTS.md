@@ -111,12 +111,19 @@ table, sources, and what was deliberately not vendored.
   `verification-before-completion`
 - **Docs/review/packaging:** `code-documenter`, `code-reviewer`,
   `secrets-exposure-review` (before any commit, push, or zip)
+- **Deep research:** `deep-research` — load it whenever a question needs
+  multi-source, citation-tracked research (competition, problem mechanics,
+  architecture or evaluator choices) instead of a quick answer; best
+  practices here mean evidence-backed reports in `research/`, not guesses.
+  Surface material assumptions and ask the participant before launching
+  expensive/deep research rounds.
 
-`.agents/skills/` is capped at **30 skills** (currently at cap) — replace an
-existing skill rather than adding beyond the cap. If a skill conflicts with
-this file, the problem statement, or `SUBMISSION.md`, those documents win. Skills are guidance for building; they
-never override the output contract, dataset integrity, or the participant's
-explicit instructions.
+`.agents/skills/` is capped at **30 skills**, with one approved exception:
+`deep-research` (31 total, participant-approved 2026-12-12). Replace an
+existing skill before adding any other beyond the cap. If a skill conflicts
+with this file, the problem statement, or `SUBMISSION.md`, those documents
+win. Skills are guidance for building; they never override the output
+contract, dataset integrity, or the participant's explicit instructions.
 
 ## Git conventions
 
