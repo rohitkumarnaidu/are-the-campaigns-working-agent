@@ -1,0 +1,16 @@
+# Local tooling and development transcript (keep out of version control)
+log.txt
+opencode.json
+
+# Generated submission artifacts
+/output.csv
+/code.zip
+/chat_transcript.zip
+agent-trace.zip
+agent-trace/
+submission-stage/
+
+# Python local junk
+__pycache__/
+*.pyc
+.venv/
