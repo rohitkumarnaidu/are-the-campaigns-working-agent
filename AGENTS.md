@@ -66,14 +66,30 @@ start building, preparing artifacts, uploading, or submitting until the
 participant explicitly asks. Connection or reading alone never authorizes
 preparation, upload, or final submission.
 
-## Project-local skills
+## Project-local skills — use while building
 
-Skills vendored in `.agents/skills/` exist to support this task only
-(Karpathy guidelines, SQLite/SQL, Python/`uv`, LLM/prompt engineering,
-verification). Read `karpathy-guidelines` before coding and the relevant
-domain skill before domain work; see `.agents/README.md` for the table,
-sources, and what was deliberately not vendored. If a skill conflicts with
-this file, the problem statement, or `SUBMISSION.md`, those documents win.
+Skills vendored in `.agents/skills/` exist to support this task only. The
+agent **must** check this folder and load the relevant skill(s) before and
+while building, and whenever the participant asks for work in that area —
+do not wait to be reminded per skill. See `.agents/README.md` for the full
+table, sources, and what was deliberately not vendored.
+
+- **Every coding turn:** `karpathy-guidelines` (+ `agentic-workflows` for
+  architecture decisions)
+- **Data/SQLite evidence:** `sql-best-practices`, `sqlite-database-expert`
+- **Python implementation:** `python`, `python-uv`, `python-testing`,
+  `test-driven-development`; bugs/failures → `systematic-debugging`
+- **LLM/prompt work:** `llm-engineering`, `prompt-engineering`,
+  `prompt-testing`, `context-engineering`
+- **Evaluator/testing:** `llm-evaluation-design`, `llm-hallucination-testing`,
+  `verification-before-completion`
+- **Docs/review/packaging:** `code-documenter`, `code-reviewer`,
+  `secrets-exposure-review` (before any commit, push, or zip)
+
+If a skill conflicts with this file, the problem statement, or
+`SUBMISSION.md`, those documents win. Skills are guidance for building; they
+never override the output contract, dataset integrity, or the participant's
+explicit instructions.
 
 ## Git conventions
 

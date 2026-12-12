@@ -18,6 +18,17 @@ with those, the project documents win.
 | `prompt-engineering` | Prompts behind creative recommendations and comparison/test proposals, plus evaluator-rubric design. | Copied from the system skill store (`~/.agents/skills/prompt-engineering`). |
 | `sql-best-practices` | Safe, correct evidence queries: parameterized `case_id`/`scope_id` lookups, joins by `ad_id`/delivery ID, read-only access to provided stores. | Copied from the system skill store (`~/.agents/skills/sql-best-practices`, Mindrally/skills). |
 | `verification-before-completion` | Evidence-before-claims discipline: contract checks, evaluator verdicts, and clean-tree checks before calling a run complete. | Copied from the system skill store (`~/.agents/skills/verification-before-completion`). |
+| `agentic-workflows` | Agent architecture patterns with deterministic fallbacks for the planner pipeline. Concise alternative to heavier autonomous-agent blueprints. | Copied from the system skill store (`~/.agents/skills/agentic-workflows`). |
+| `llm-evaluation-design` | Designing the evaluator: datasets, judges, metrics, and human-review boundaries for the required per-case verdicts. | Copied from the system skill store (`~/.agents/skills/llm-evaluation-design`). |
+| `llm-hallucination-testing` | Claim-to-source checks: creative/metric claims must trace to cited records; unsupported assertions and abstention handling for the evaluator. | Copied from the system skill store (`~/.agents/skills/llm-hallucination-testing`). |
+| `prompt-testing` | Prompt regression testing across prompt/model versions, so creative-reasoning prompts stay stable over the 500-case run. | Copied from the system skill store (`~/.agents/skills/prompt-testing`). |
+| `context-engineering` | Token budgeting, prompt caching, and context management for batching 500 cases efficiently (shared briefs/scopes) and reporting real costs. | Copied from the system skill store (`~/.agents/skills/context-engineering`). |
+| `systematic-debugging` | Reproduce-first bug fixing for data joins, metric math, and output-contract failures instead of guessing fixes. | Copied from the system skill store (`~/.agents/skills/systematic-debugging`). |
+| `test-driven-development` | Write the failing contract/evaluator check first, then make it pass — the build order for planner and checker. | Copied from the system skill store (`~/.agents/skills/test-driven-development`). |
+| `python-testing` | Pytest practices for the Python implementation and checker tests. | Copied from the system skill store (`~/.agents/skills/python-testing`, Mindrally/skills). |
+| `code-documenter` | Solution README/docstrings for `code.zip` (setup + exact run command is a scored code deliverable). | Copied from the system skill store (`~/.agents/skills/code-documenter`). |
+| `code-reviewer` | Structured self-review of diffs before committing/packaging: correctness, security issues, smells, maintainability. | Copied from the system skill store (`~/.agents/skills/code-reviewer`). |
+| `secrets-exposure-review` | Pre-publication/pre-submission scan discipline: no API keys, credentials, or `.env` values in the public repo or `code.zip`. | Copied from the system skill store (`~/.agents/skills/secrets-exposure-review`). |
 
 ## Missing skills: searched and installed
 
@@ -38,9 +49,16 @@ dedicated multimodal creative inspection, search again then
 
 Available system-wide, but not useful enough for this project to justify repo
 bloat: `xlsx` (this project is CSV/SQLite, not Excel), `prompt-engineer`
-(duplicate of `prompt-engineering`), `test-driven-development`,
-`systematic-debugging`, and `brainstorming` (load from the system store if a
-future turn actually needs them).
+(duplicate of `prompt-engineering`), `agent-building` (heavier autonomous-agent
+blueprint with state/memory tiers; `agentic-workflows` covers the architecture
+need more simply), `token-optimization` (duplicate of `context-engineering`
+for this batch use case; its focus is large-document extraction),
+`security-best-practices` (its references target Django/FastAPI/Flask/JS web
+frameworks, not this Python batch agent; `secrets-exposure-review` covers the
+packaging need), and `brainstorming` (load from the system store if a future
+turn actually needs it). No multimodal/vision skill exists in the system
+store; creative inspection for this project uses the ads/media tags and video
+segment metrics in the provided SQLite stores.
 
 ## How to use / add
 
