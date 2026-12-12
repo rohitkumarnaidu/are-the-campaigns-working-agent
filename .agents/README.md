@@ -29,6 +29,17 @@ with those, the project documents win.
 | `code-documenter` | Solution README/docstrings for `code.zip` (setup + exact run command is a scored code deliverable). | Copied from the system skill store (`~/.agents/skills/code-documenter`). |
 | `code-reviewer` | Structured self-review of diffs before committing/packaging: correctness, security issues, smells, maintainability. | Copied from the system skill store (`~/.agents/skills/code-reviewer`). |
 | `secrets-exposure-review` | Pre-publication/pre-submission scan discipline: no API keys, credentials, or `.env` values in the public repo or `code.zip`. | Copied from the system skill store (`~/.agents/skills/secrets-exposure-review`). |
+| `agent-building` | Blueprint for designing/testing/hardening the campaign agent: typed tool definitions, reasoning loops, error self-healing. Use selectively — stateless batch planner needs no memory tiers by default. | Copied from the system skill store (`~/.agents/skills/agent-building`). |
+| `agent-harness` | Evaluator harness: deterministic trajectory recording/replay, mock tool harnesses, regression benchmarks, token-efficiency profiling, judge rubrics for our test suite. | Copied from the system skill store (`~/.agents/skills/agent-harness`). |
+| `ai-agents-orchestration` | Supervisor-worker multi-agent architecture, tool routing, and human-approval gates behind our parallel lanes. | Copied from the system skill store (`~/.agents/skills/ai-agents-orchestration`). |
+| `dispatching-parallel-agents` | Rules for dispatching 2+ independent tasks without shared state — when parallel lanes are safe vs sequential. | Copied from the system skill store (`~/.agents/skills/dispatching-parallel-agents`). |
+| `subagent-driven-development` | Executing `todo.md` phases with independent sub-agent tasks in-session, main agent integrating. | Copied from the system skill store (`~/.agents/skills/subagent-driven-development`). |
+| `multi-agent-testing` | Delegation/coordination/conflict/ownership/traceability testing for the parallel lanes. | Copied from the system skill store (`~/.agents/skills/multi-agent-testing`). |
+| `agent-tool-testing` | Tool-call contract, failure, and side-effect testing for retrieve/query/inspect tools. | Copied from the system skill store (`~/.agents/skills/agent-tool-testing`). |
+| `loop-engineering` | Planner/LLM loop convergence: cycle detection, loop-breaking, circuit breakers, deterministic fallbacks. | Copied from the system skill store (`~/.agents/skills/loop-engineering`). |
+| `ai-agent-testing` | Broad agent tests: goals, state, planning, recovery, safety boundaries. | Copied from the system skill store (`~/.agents/skills/ai-agent-testing`). |
+| `agent-evals-reinforcement` | Trajectory scoring and prompt/policy optimization loop for improving evaluator pass rates. Advanced — use only if the evaluator loop needs it. | Copied from the system skill store (`~/.agents/skills/agent-evals-reinforcement`). |
+| `agent-long-running-testing` | Checkpoint/resume/cancel/duplicate/timeout discipline for the long 500-case hybrid run. | Copied from the system skill store (`~/.agents/skills/agent-long-running-testing`). |
 
 ## Missing skills: searched and installed
 
@@ -49,14 +60,15 @@ dedicated multimodal creative inspection, search again then
 
 Available system-wide, but not useful enough for this project to justify repo
 bloat: `xlsx` (this project is CSV/SQLite, not Excel), `prompt-engineer`
-(duplicate of `prompt-engineering`), `agent-building` (heavier autonomous-agent
-blueprint with state/memory tiers; `agentic-workflows` covers the architecture
-need more simply), `token-optimization` (duplicate of `context-engineering`
+(duplicate of `prompt-engineering`), `agent-loop-testing` (duplicate coverage
+from `loop-engineering` + `agent-harness` at the 30-skill cap),
+`token-optimization` (duplicate of `context-engineering`
 for this batch use case; its focus is large-document extraction),
 `security-best-practices` (its references target Django/FastAPI/Flask/JS web
 frameworks, not this Python batch agent; `secrets-exposure-review` covers the
 packaging need), and `brainstorming` (load from the system store if a future
-turn actually needs it). No multimodal/vision skill exists in the system
+turn actually needs it). This folder is capped at 30 skills (currently at
+cap): replace an existing skill rather than adding beyond it. No multimodal/vision skill exists in the system
 store; creative inspection for this project uses the ads/media tags and video
 segment metrics in the provided SQLite stores.
 

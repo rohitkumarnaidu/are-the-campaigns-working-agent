@@ -28,6 +28,7 @@ evaluator that checks evidence retrieval, reasoning, and decisions.
 | `.agents/skills/` | Project-local skills for this repo. Index and rationale: `.agents/README.md`. |
 | `log.txt` (root) | Append-only development transcript (below). Local only, gitignored. |
 | `todo.md` (root) | End-to-end plan: phases, parallel lanes, gate criteria, do-nots, learned checklist, risks. Read at every conversation start; update checkboxes as work verifies. |
+| `evaluation_rules.md` (root) | What correct means: scoring target (top 0.1%, no weak signal), comparison/evidence/output rules, contract-checker and evaluator rules. Mandatory before checker/evaluator work. |
 | `problem_statement.md` | Source of truth for task, tools/evaluator requirements, and output contract. |
 | `SUBMISSION.md`, `agent_trace_instructions.md` | Packaging/upload rules and trace export. |
 
@@ -93,8 +94,14 @@ while building, and whenever the participant asks for work in that area —
 do not wait to be reminded per skill. See `.agents/README.md` for the full
 table, sources, and what was deliberately not vendored.
 
-- **Every coding turn:** `karpathy-guidelines` (+ `agentic-workflows` for
-  architecture decisions)
+- **Every coding turn:** `karpathy-guidelines` (+ `agentic-workflows`,
+  `agent-building`, `loop-engineering` for architecture/loop decisions)
+- **Multi-agent parallel work:** `ai-agents-orchestration`,
+  `dispatching-parallel-agents`, `subagent-driven-development`,
+  `multi-agent-testing` (disjoint lanes per `todo.md`; main agent integrates)
+- **Agent harness/evals:** `agent-harness`, `ai-agent-testing`,
+  `agent-evals-reinforcement`, `agent-tool-testing`,
+  `agent-long-running-testing`
 - **Data/SQLite evidence:** `sql-best-practices`, `sqlite-database-expert`
 - **Python implementation:** `python`, `python-uv`, `python-testing`,
   `test-driven-development`; bugs/failures → `systematic-debugging`
@@ -105,8 +112,9 @@ table, sources, and what was deliberately not vendored.
 - **Docs/review/packaging:** `code-documenter`, `code-reviewer`,
   `secrets-exposure-review` (before any commit, push, or zip)
 
-If a skill conflicts with this file, the problem statement, or
-`SUBMISSION.md`, those documents win. Skills are guidance for building; they
+`.agents/skills/` is capped at **30 skills** (currently at cap) — replace an
+existing skill rather than adding beyond the cap. If a skill conflicts with
+this file, the problem statement, or `SUBMISSION.md`, those documents win. Skills are guidance for building; they
 never override the output contract, dataset integrity, or the participant's
 explicit instructions.
 
@@ -131,6 +139,20 @@ explicit instructions.
 - In `code.zip`, include one evaluator verdict per scored case in `evaluation/evaluation.md`, the scored agent traces, and the full-run token and cost report in `evaluation/usage_report.md`.
 - Verify each step with executed checks (samples → contract checker →
   evaluator → full-run report), not by inspection alone.
+
+## Evaluation rules (mandatory)
+
+Read `evaluation_rules.md` before writing the contract checker or evaluator
+and before claiming any run complete. Every run must pass, in order: (1) the
+deterministic contract checker (header, 500-case coverage, JSON shapes,
+eligibility, budget reconciliation, secondary-limit status, real evidence
+IDs — with broken-fixture teeth tests), then (2) the per-case evaluator
+(Evidence / Reasoning / Decision verdicts for all 500 cases in
+`evaluation/evaluation.md`), then (3) the usage report reconciled to that
+exact run (`evaluation/usage_report.md`). Fix the agent/checker and rerun —
+never patch output rows. Quality target is **top 0.1% (top 1 in 1000, aiming
+#1): no weak signal** across output, code, interview, and transcript — see
+`evaluation_rules.md` for the full bar.
 
 ## Development transcript
 
