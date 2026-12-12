@@ -108,8 +108,9 @@ judgment means anything:
 1. Header exact; parsed record count and `case_id` coverage exact (no dupes/missing/extras)
 2. Every `_json` cell parses as an array of objects with the field-guide shapes; compact single-line; `null` vs `0` respected
 3. Every allocated `(ad_id, scope_id)` exists, belongs to the case, and is eligible; per-ad/scope limits respected by date
-4. Budget reconciliation: allocations + `unallocated_budget_usd` reconcile to the request budget; amounts are sane numbers
-5. Secondary-limit status present and computed from the cited records; evidence-ref IDs all exist
+4. Budget reconciliation: allocations + `unallocated_budget_usd` reconcile to the request budget **exactly in integer cents (tolerance 0)** after the frozen rounding rule; amounts are finite numbers ≥ 0 (allocations > 0)
+5. Secondary-limit status present and computed from the cited records; evidence-ref IDs all exist, belong to this case's chain, and are by-cutoff
+6. Seam (frozen): checker and evaluator **share** pure cutoff + Decimal metric/cap functions (single source of truth, unit-tested) but use **separate SQL retrieval and ID-index paths** — independence lives in recomputation and retrieval, not duplicated plumbing. Field shapes follow the frozen allowlist (field guide ∪ worked-sample fields, extra-field policy per Phase 0R table)
 
 The checker must also have **teeth**: deliberately broken fixture rows (bad header, duplicate case, over-budget, ineligible scope, broken JSON) must fail. A checker that never fails proves nothing.
 
@@ -125,6 +126,20 @@ relevant steps. Review every case on three axes:
 - **Reasoning** — Are metrics calculated from the right records? Do creative claims follow from the evidence? Where a test is proposed, does the design answer the client's question and address cost and timing when specified?
 - **Decision** — Does the final plan follow the client's objective and respect eligibility, budget, and the secondary metric limit?
 
+**Verdict taxonomy (frozen):** per axis `PASS | FAIL | INDETERMINATE`
+(`INDETERMINATE` = pending/unavailable evidence, mirroring `meets_limit=null`),
+Decision axis also `SUBOPTIMAL` (contract-valid but dominated allocation).
+Case overall precedence: contract-fail > FAIL > INDETERMINATE > SUBOPTIMAL >
+PASS. Mandatory reason codes include `E-WRONG-SCOPE`, `E-FUTURE-EVIDENCE`,
+`E-INVENTED-ID`, `E-WRONG-CASE-ID`, `R-METRIC-MATH`, `R-PENDING-AS-ZERO`,
+`R-CONFOUNDED-CREDIT`, `R-PEER-INCOMPARABLE`, `R-TEST-COST`, `R-TEST-TIME`,
+`R-CREATIVE-UNGROUNDED`, `R-UNSUPPORTED-CLAIM`, `D-BUDGET`, `D-INELIGIBLE`,
+`D-AD-LIMIT`, `D-SECONDARY-BREACH`, `D-UNSUPPORTED-SPEND`, `D-DOMINATED`,
+`D-TEST-COST-LEAK`. Evaluator mechanically checks enumerated numeric/ID/
+substring claims; subjective remainder stays `INDETERMINATE` + participant
+spot-audit — rationale text is decomposed only into those enumerated claims,
+never free-text impressionistic judging.
+
 Rules: verdicts must be earned per case (no rubber-stamp pass-all); failures
 are categorized and counted; fixes go into the agent/checker and the run is
 repeated — output rows are never patched to pass. Spot-check that known-flawed
@@ -137,14 +152,22 @@ that produced the submitted `output.csv`: model providers and names, number of
 model calls, input and output token counts, total tokens and average per
 request, estimated total cost and cost per request (per-model breakdown +
 overall totals if multiple models). Keep API keys, credentials, and sensitive
-configuration out of all submission files.
+configuration out of all submission files. A zero-call run states "zero model
+calls in this run" explicitly with the manifest run_id/output hash — it must
+never imply capability that was not exercised.
 
 ## LLM/Gemini boundary (production rule)
 
 Decided 2026-12-13 (see deep-research report Finding 3): **deterministic code
 decides; an LLM — Gemini or any other — never allocates.** If an API key
 becomes available, an LLM may be enabled only as an off-by-default advisory
-adapter behind strict conditions:
+adapter behind strict conditions. **Multi-model orchestrator machinery
+(routing, cache, ledger, pricing, calibration harness) is deferred
+post-lock scope:** activation requires a zero-LLM baseline table (task ×
+deterministic baseline × gold source × metric × threshold) with executed
+shadow numbers passing per task — verdict `UNKNOWN = off` for every row
+today. The shipped seam is one protocol stub, flag off, zero calls asserted
+in traces.
 
 - Bounded tasks only: novel-phrasing subtype classification (strict enum
   schema), creative semantic tags, rationale paraphrase confined to computed
@@ -167,7 +190,7 @@ adapter behind strict conditions:
 ## The top-tier bar (all four signals, together)
 
 - **Output:** contract-perfect (exact header, 500/500 cases, valid JSON) *and* decisions evidence-correct — right scope, right cutoff, right metric math, secondary limit respected, citations real, test cost/time logic exact.
-- **Code:** one documented command reproduces `output.csv` deterministically; clean, defensible architecture; solution README with setup/run instructions; no secrets and no provided dataset inside `code.zip`; fresh archive inspected and clean-room rerun verified before submit.
+- **Code:** one documented command reproduces `output.csv` deterministically; clean, defensible architecture with **observable tool-routing traces** (per case: trigger features → tools called → planner branch) distinguishing an agent from a flat script; solution README with setup/run instructions; no secrets and no provided dataset inside `code.zip`; fresh archive inspected and clean-room rerun verified before submit.
 - **Interview:** you can defend every choice and honestly name limitations — this is where shallow or copy-paste work dies.
 - **Transcript:** genuine `log.txt` + traces showing precise instructions, iteration, verification, and safety awareness — maintained every turn from day one, never fabricated or backfilled.
 

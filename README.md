@@ -3,7 +3,7 @@
 Participant working repository for the HackerRank Orchestrate December 2026 challenge.
 
 - **Challenge:** [Are the Campaigns Working?](https://www.hackerrank.com/contests/hackerrank-orchestrate-december26/challenges/are-the-campaigns-working)
-- **Status:** Deep research complete — see [`research/`](./research/README.md) for the evidence-backed report and [`todo.md`](./todo.md) for the Phase 0R spec freeze next. Deterministic-first agent (no LLM API key); implementation will live in `code/` (stdlib-only Python planned, entrypoint contract to be frozen in Phase 0R).
+- **Status:** Phase 0R spec freeze in progress — see [`research/`](./research/README.md) for the evidence-backed report and [`todo.md`](./todo.md) for gates. Deterministic-first agent (no LLM API key, zero model calls in scored run); implementation in `code/` (stdlib-only Python ≥3.11, tested 3.14.10; judge entrypoint doc: [`code/README.md`](./code/README.md)).
 - **Dataset:** `dataset/` contains the synthetic inputs provided with the official starter repository; keep them intact.
 - **Not tracked here:** the development transcript (`log.txt`), local tooling config, and generated submission artifacts (`output.csv`, `code.zip`, `chat_transcript.zip`) — see `.gitignore` and `SUBMISSION.md`.
 
@@ -27,9 +27,9 @@ Read [`problem_statement.md`](./problem_statement.md) for the complete challenge
 
 Clone the repository and open it at the root.
 
-```bash
-git clone https://github.com/interviewstreet/hackerrank-orchestrate-december26.git
-cd hackerrank-orchestrate-december26
+```powershell
+git clone https://github.com/rohitkumarnaidu/are-the-campaigns-working-agent.git
+cd are-the-campaigns-working-agent
 ```
 
 Start your AI coding tool from the repository root. Follow the per-turn logging format in [`AGENTS.md`](./AGENTS.md).
@@ -40,11 +40,14 @@ Build your agent and evaluator in `code/`. Use the Python starter files or anoth
 - Generate one campaign plan for each request in `dataset/marketing_requests.csv`. Write the generated file to `output.csv` in the repository root.
 - Run your evaluator on the agent traces for the scored requests and include the results in `code.zip`.
 
-After implementing the Python starter, run it with the command below.
+After implementing the Python starter, run it from the repository root with the frozen commands (Windows `py` launcher; zero-arg defaults equal these paths):
 
-```bash
-python3 code/main.py
+```powershell
+py code/main.py --samples --out output_samples.csv   # 37-sample smoke run, seconds
+py code/main.py --data-dir dataset --out output.csv  # full 500-case run
 ```
+
+In an extracted `code.zip`, `main.py` sits at the root: use `py main.py --data-dir dataset --out output.csv` with `dataset/` as a sibling of `main.py`. See [`code/README.md`](./code/README.md) for the full verify sequence and troubleshooting.
 
 The blank template at [`dataset/output.csv`](./dataset/output.csv) shows the required header. Submit the `output.csv` generated at the repository root.
 
@@ -127,17 +130,13 @@ Include setup instructions and commands to reproduce `output.csv` and the evalua
 
 From the repository root, archive the contents of `code/` so the reports land at `evaluation/evaluation.md` and `evaluation/usage_report.md` inside the ZIP. Follow the [Code ZIP instructions](SUBMISSION.md#code-zip) to exclude local files, and move any earlier `code.zip` aside before packaging.
 
-**macOS and Linux**
-
-```bash
-(cd code && zip -r ../code.zip . -x '__pycache__/*' '*/__pycache__/*' '.venv/*' '*/.venv/*' 'node_modules/*' '*/node_modules/*')
-```
-
-**Windows PowerShell**
+Packaging uses the single scripted allowlist packager (supersedes manual `zip`/`Compress-Archive` recipes):
 
 ```powershell
-Compress-Archive -Path .\code\* -DestinationPath .\code.zip
+py code/package.py
 ```
+
+It stages only tracked `code/` contents into `submission-stage/`, builds a fresh `code.zip`, asserts exclusions and slot sizes, and records HEAD/hashes — see `SUBMISSION.md` and `todo.md` Phase 7.
 
 ### Submit with Orchestrate MCP
 
