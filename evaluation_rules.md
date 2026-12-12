@@ -139,6 +139,31 @@ request, estimated total cost and cost per request (per-model breakdown +
 overall totals if multiple models). Keep API keys, credentials, and sensitive
 configuration out of all submission files.
 
+## LLM/Gemini boundary (production rule)
+
+Decided 2026-12-13 (see deep-research report Finding 3): **deterministic code
+decides; an LLM — Gemini or any other — never allocates.** If an API key
+becomes available, an LLM may be enabled only as an off-by-default advisory
+adapter behind strict conditions:
+
+- Bounded tasks only: novel-phrasing subtype classification (strict enum
+  schema), creative semantic tags, rationale paraphrase confined to computed
+  fact slots, proposed-test wording drafts.
+- Every LLM output is schema-validated **and** business-validated in code:
+  IDs/numbers must belong to the retrieved fact set, eligibility/cutoff/caps
+  rechecked deterministically; any mismatch falls back to the deterministic
+  output and is trace-flagged.
+- Production mechanics: content-hash caching (case + evidence snapshot +
+  prompt/schema/model), per-call token/cost ledger deduped by response ID
+  with pricing snapshot, shadow-mode calibration on the 37 samples showing
+  measurable gain over the deterministic baseline before activation on any
+  scored path.
+- Judge-style use stays offline advisory (swap-order consistency, binary
+  rubric, κ calibration vs. gold labels) and can never override the contract
+  checker, flip a verdict to PASS, or change an allocation.
+- With no API key (current state), the shipped run makes **zero** model
+  calls and the usage report says so explicitly — no fabricated numbers.
+
 ## The top-tier bar (all four signals, together)
 
 - **Output:** contract-perfect (exact header, 500/500 cases, valid JSON) *and* decisions evidence-correct — right scope, right cutoff, right metric math, secondary limit respected, citations real, test cost/time logic exact.

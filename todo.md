@@ -9,6 +9,7 @@ Challenge: https://www.hackerrank.com/contests/hackerrank-orchestrate-december26
 
 **Decisions recorded (participant, 2026-12-12):**
 - Runtime: **Deterministic-first** (supersedes earlier hybrid note, 2026-12-13 deep-research scoping) — no LLM API key is available, so the shipped agent is fully deterministic Python/SQL; any LLM integration exists only as an off-by-default interface stub (never called in the scored run), and the usage report will honestly state zero model calls. See `research/2026-12-13_campaigns-agent/report.md` Finding 3.
+- **Gemini/LLM production boundary (decided 2026-12-13):** even if a Gemini (or any LLM) API becomes available, it is **never the decider/allocator**. Deterministic code owns retrieval, metric math, eligibility/cutoff/caps, allocation amounts, serialization, and checker verdicts. An LLM may only act as a bounded advisory adapter behind an off-by-default flag — novel-phrasing subtype classification (strict enum schema), creative semantic tags, rationale paraphrase from fact slots, proposed-test wording — with every output schema-validated, ID/number allow-list checked against the fact set, content-hash cached, token/cost logged per call, and deterministic fallback on any mismatch. Activation requires shadow-mode calibration on the 37 samples showing measurable gain over the deterministic baseline; judge-style use stays offline/advisory (swap-order + κ calibration) and can never override the checker or change an allocation.
 - Pace: **full-day sprint** today.
 - Priority: **valid submission checkpoint AND quality, in parallel lanes** — a complete valid set is checkpointed early, quality lanes keep improving and replace files before final submission. Multiple sub-agents in parallel wherever work is independent (see Parallel map). Final submission still requires exact-file review + a new explicit participant confirmation.
 
@@ -68,19 +69,28 @@ Research-proven facts to encode (from `research/2026-12-13_campaigns-agent/repor
 - [x] DM emitted for every candidate in eligible scopes; primary = outcome-stage `success_event` exact; secondary = exact request metric name + operator (incl. 10 scored `>=`).
 
 Decisions/spec tables still to freeze (participant input needed where marked ★):
-- [ ] ★ Allocation tie-break when primary values equal under budget pressure (samples contain only 1 tie group, both tied candidates unfunded — no empirical rule). *Proposed default:* primary asc → `scope_id` asc → `ad_variant_id` asc.
-- [ ] ★ `fits_deadline` rule for dated questions (no flight length in data; omit field unless a result date is stated — proposed default — and for dated cases estimate from observed lags or answer false).
-- [ ] Zero-outcome cost candidates (10 scored): `value=null, status=unavailable`, exclude from funding (cannot rank) — confirm in spec.
+- [x] **DECIDED (production default): allocation tie-break** — primary asc → `scope_id` asc → `ad_variant_id` asc. Rationale: total deterministic order, byte-identical reruns, interview-defensible; samples contain only 1 tie group (both tied candidates unfunded), so no empirical rule exists to learn — do not add tuned secondary-margin weights without sample evidence.
+- [x] **DECIDED (production default): `fits_deadline`** — omit the field unless the question states a result date (conditional-field discipline, no invented precision); for dated cases, estimate feasibility from observed lags (delivery→outcome reported lag + secondary window/settle lag, per Phase 0R lag table) and emit the boolean only then.
+- [x] **DECIDED (production default): zero-outcome candidates by objective** — `cost_per_outcome`: `value=null, status=unavailable`, excluded from funding (cannot rank, never divide by zero); `max_confirmed_outcomes`: value `0` confirmed/rankable-last (projection floors to 0 → no positive block); `net_value`: computed net is negative at qo=0 → never funded while rule requires positive block/net. Pending (`null` value with settle date) remains distinct from confirmed zero everywhere.
 - [ ] `varied`/`held_fixed` distillation rule from A/B prose (keyword-template extraction vs. prose fragments), validated on the 2 analyzed samples.
 - [ ] Signed-slot subtype probe (case_433/426 family): identify slot source before coding that branch.
 - [ ] Language-detection rule (copy text heuristic; scope `language` field is structured, ad copy is not).
 - [ ] Field-level contract table from `dataset/output_json.md` (required/optional/enum/nullability/conditional fields, extra-field policy) — becomes checker spec.
-- [ ] Entrypoint contract: proposed stdlib-only `py code/main.py --data-dir dataset --out output.csv` (confirm `py` launcher on this Windows box + Python version pin note).
+- [x] **DECIDED (production default): entrypoint contract** — stdlib-only (no pip installs in clean room), documented Windows command `py code/main.py --data-dir dataset --out output.csv`, explicit paths resolved and printed at startup. *Confirmed on this box 2026-12-12:* `py`, `py -3`, and `python` all report Python 3.14.10; solution README records tested version and stdlib-only dependency statement.
 - [ ] Trace JSONL + run-manifest schemas (run_id, hashes, counters) written from first run.
 - [ ] Evaluator verdict taxonomy freeze (PASS/FAIL/INDETERMINATE/SUBOPTIMAL + reason codes, precedence) per `evaluation_rules.md`.
 - [ ] Module layout + lane owners freeze (`code/tests/` inside zip; single owner for `code/evaluation/main.py`).
 
 **Gate G0R — go to Phase 1 only when:** spec tables above are written; ≥3 sample cases' arithmetic reproduced from the spec (script/table); ★ decisions answered or defaults explicitly accepted by participant. *Check:* participant can explain ID flow + funding gate in their own words.
+
+### Production non-negotiables from research (2026-12-13 — carry into every phase)
+
+- **Spec freeze before coding:** allocation subtypes, cutoff table, caps, entrypoint contract (Phase 0R above) — no code against unstated rules.
+- **Funding gate:** fund only confirmed-primary + confirmed-secondary + `meets_limit=true` candidates (59/59 funded samples); everything else stays unallocated with a named reason.
+- **Checker teeth + semantic agreement:** checker-green alone never proves correctness — mutant table must go red on broken fixtures, and samples must pass semantic agreement vs. worked plans.
+- **Manifest + traces from run #1:** every artifact (output, evaluator, usage report, zip) reconciles to one run_id/output hash; reruns byte-identical (SHA-256), packaging via scripted allowlist with clean-room proof and two-pass transcript export.
+- **Interview constants:** every threshold, operator, ordering, and formula in code must be personally explainable by the participant — README/code/log must agree exactly.
+- **Clock:** candidate ready by 09:30 UTC → finalize by 11:00 UTC → interview complete by 13:30 UTC. Research is done; the remaining window is build time.
 
 ## Phase 1 — Deterministic tools core `[S gate → G1]` · Lane A leads, B/C parallel
 
