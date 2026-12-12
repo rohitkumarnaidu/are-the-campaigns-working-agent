@@ -1,5 +1,10 @@
 # December 2026 Orchestrate submission
 
+> **Packaging in this repo:** use `py code/package.py` (scripted allowlist
+> packager, see `todo.md` Phase 7) as the only packaging route. The manual
+> `zip`/`Compress-Archive` recipes below are superseded for this Windows
+> build; all file requirements (names, contents, slots) are unchanged.
+
 Use this guide for the December submission filenames and archive contents. Prepare these three files at the repository root and keep them out of version control.
 
 | Upload | What it contains |

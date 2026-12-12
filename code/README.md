@@ -35,7 +35,9 @@ py main.py --data-dir dataset --out output.csv
 ```
 
 Zero-arg defaults equal the explicit paths above (cwd-relative, resolved and
-printed at startup). Expected success summary:
+printed at startup). The advisory LLM seam is hard-off: `--llm off` is the
+default and a shipped run **refuses-on** (`--llm on` exits 2) — no API key is
+used or required. Expected success summary:
 `rows=500 llm=off sha256=<hash>`.
 
 ## Verify (checker → evaluator → hashes)
@@ -45,6 +47,16 @@ py code/main.py --data-dir dataset --out output.csv
 py code/checker.py --data-dir dataset --out output.csv
 py code/evaluation/main.py --data-dir dataset --out output.csv --manifest manifest.json --traces traces.jsonl
 (Get-FileHash output.csv -Algorithm SHA256).Hash
+py -m unittest discover -s code/tests -v
+```
+
+Sampled forms (same flags plus `--samples`; outputs suffixed, never clobber
+full-run artifacts):
+
+```powershell
+py code/main.py --samples --out output_samples.csv
+py code/checker.py --samples --out output_samples.csv
+py code/evaluation/main.py --samples --out output_samples.csv --manifest manifest_samples.json --traces traces_samples.jsonl
 ```
 
 Checker is the blocking deterministic gate (header, coverage, JSON shapes,
@@ -65,13 +77,17 @@ Checker failures print `<case_id> <field> expected … got …` per line.
 | Missing dataset dir/files | Pass `--data-dir` pointing at the folder containing the 8 `*.sqlite` files + `campaign_briefs/` |
 | `output.csv` locked (open in Excel) | Close the file, rerun the same command |
 | Python < 3.11 | Upgrade Python; startup check names the required floor |
+| Manifest/traces missing for evaluator | Run `main.py` first (writes `manifest.json` + `traces.jsonl`), then evaluator with matching `--manifest`/`--traces` |
+| `output.csv` locked (open in Excel) | Close the file, rerun the same command (atomic temp+replace write) |
 
 ## Layout (planned, frozen in Phase 0R)
 
 `main.py` CLI/batch loop · `data.py` loaders/cutoff · `metrics.py` ·
 `planner.py` · `creative.py` · `comparisons.py` · `serialize.py` ·
 `checker.py` · `config.py` · `package.py` · `evaluation/main.py` ·
-`tests/` · `traces.jsonl` + run `manifest.json` produced by the run.
+`tests/` (stdlib `unittest`; pytest dev-only). Run outputs `manifest.json` +
+`traces.jsonl` at the repo root; the packager copies traces into the zip at
+`evaluation/traces.jsonl`.
 
 ## Determinism & reproducibility
 

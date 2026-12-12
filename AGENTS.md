@@ -85,16 +85,18 @@ Standing rule for every conversation in this repo (full detail in
 
 1. **Start:** read `todo.md` current phase + last gate; state in one line
    where we are and the proposed next step.
-2. **Confirm before:** starting a new phase, spending LLM tokens, packaging,
-   uploading, finalizing, deleting, or pushing public changes. Ask the
-   participant — never jump phases silently, and never proceed past a red
-   gate; fix it or ask.
+2. **Confirm before:** packaging, uploading, finalizing, deleting, or
+   pushing public changes, plus ★ Phase-0R decisions and any red-gate waiver
+   — ask the participant. Routine phase gates today are delegated to the main
+   agent on executed evidence under the deadline exception above; never jump
+   past a red gate silently under either regime.
 3. **During:** load the mapped `.agents` skills (below); parallel sub-agents
    stay in disjoint files, identify themselves in `log.txt`, and the main
    agent integrates and verifies.
 4. **End:** run the phase's checks and show real output, update `todo.md`
-   checkboxes, append the `log.txt` entry, and ask the participant to
-   confirm before the next phase.
+   checkboxes, append the `log.txt` entry. Ask the participant to confirm
+   before the next phase — except routine gates delegated under the deadline
+   exception, which proceed on evidence and are reported in the log.
 
 ## Project-local skills — use while building
 

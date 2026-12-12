@@ -176,11 +176,13 @@ in traces.
   IDs/numbers must belong to the retrieved fact set, eligibility/cutoff/caps
   rechecked deterministically; any mismatch falls back to the deterministic
   output and is trace-flagged.
-- Production mechanics: content-hash caching (case + evidence snapshot +
-  prompt/schema/model), per-call token/cost ledger deduped by response ID
-  with pricing snapshot, shadow-mode calibration on the 37 samples showing
-  measurable gain over the deterministic baseline before activation on any
-  scored path.
+- Activation preconditions (post-lock roadmap — not built or tested today):
+  content-hash caching (case + evidence snapshot + prompt/schema/model),
+  per-call token/cost ledger deduped by response ID with pricing snapshot,
+  shadow-mode calibration on the 37 samples showing measurable gain over
+  the deterministic baseline before activation on any scored path. The
+  shipped seam is one stub function, flag `--llm off` (refuses-on), zero
+  calls asserted in traces.
 - Judge-style use stays offline advisory (swap-order consistency, binary
   rubric, κ calibration vs. gold labels) and can never override the contract
   checker, flip a verdict to PASS, or change an allocation.
