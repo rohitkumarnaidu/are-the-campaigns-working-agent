@@ -4,11 +4,11 @@ Challenge: https://www.hackerrank.com/contests/hackerrank-orchestrate-december26
 
 **Deadlines (live MCP + Knowledge Base):**
 - Submission ends: **2026-12-13 12:30 UTC = 18:00 IST**
-- AI interview closes: **2026-12-13 13:30 UTC = 19:00 IST** (interview ~30 min — final-submit with buffer, target: finalized by 17:30 IST latest)
+- AI interview closes: **2026-12-13 13:30 UTC = 19:00 IST** (interview ~30 min — single UTC timeline: candidate ready by **09:30 UTC**, finalize by **11:00 UTC**, interview immediately after, complete by 13:30 UTC with buffer)
 - Results: 2026-12-15
 
 **Decisions recorded (participant, 2026-12-12):**
-- Runtime: **Hybrid** — deterministic Python/SQL core for evidence + allocation math; LLM calls only where creative/copy reasoning is needed. *Open:* provider, model, API key availability, and cost budget (Phase 0 blocker for the LLM lane only; deterministic lanes do not wait).
+- Runtime: **Deterministic-first** (supersedes earlier hybrid note, 2026-12-13 deep-research scoping) — no LLM API key is available, so the shipped agent is fully deterministic Python/SQL; any LLM integration exists only as an off-by-default interface stub (never called in the scored run), and the usage report will honestly state zero model calls. See `research/2026-12-13_campaigns-agent/report.md` Finding 3.
 - Pace: **full-day sprint** today.
 - Priority: **valid submission checkpoint AND quality, in parallel lanes** — a complete valid set is checkpointed early, quality lanes keep improving and replace files before final submission. Multiple sub-agents in parallel wherever work is independent (see Parallel map). Final submission still requires exact-file review + a new explicit participant confirmation.
 
@@ -21,12 +21,13 @@ Status key: `[ ]` todo · `[~]` in progress · `[x]` done with evidence noted.
 
 ---
 
-## Current snapshot (2026-12-12)
+## Current snapshot (2026-12-13)
 
 - [x] Repo setup: own public repo `are-the-campaigns-working-agent`, branch `main`, pushed clean
-- [x] Project `.agents/skills/` (19 skills) + index; `AGENTS.md` rewritten; `log.txt` transcript running every turn
+- [x] Project `.agents/skills/` (31 skills incl. approved `deep-research` exception) + index; `AGENTS.md` rewritten; `log.txt` transcript running every turn
 - [x] Problem statement read end-to-end; dataset inventory taken (tables/rows/columns below)
-- [ ] **Phase 0 in progress** — exploration + clarifications. No solution code written yet (`code/main.py` and `code/evaluation/*` are still 0-byte starters).
+- [x] **Deep research complete** — 5 parallel lanes synthesized in `research/2026-12-13_campaigns-agent/report.md` (58 sources, 55 evidence rows, validators passed). Key proven facts: cutoff = latest `reported_on <= as_of`; budget identity holds 37/37 samples; allocation subtypes + cap formula validated on samples.
+- [ ] **Phase 0R next** — spec freeze (allocation/cutoff/metric/entrypoint/trace/manifest/evaluator design) before coding. No solution code written yet (`code/main.py` and `code/evaluation/*` are still 0-byte starters).
 
 Dataset inventory (verified): `case_scopes` 1239 rows · `ad_limits` 792 · `ads` 221 · `delivery_report` 2155 · `outcome_reports` 4571 · `secondary_reports` 2193 · `ab_tests` 210 · `video_segment_metrics` 594 (one table per SQLite file). Requests: scored 500 rows, samples 37 rows; columns include `case_id, campaign_id, question, as_of, decision_deadline, budget_usd, objective, success_event, outcome_value_usd, incentive_cost_usd, secondary_metric, secondary_operator, secondary_limit_pct`. Sample output: 37 rows, exact output columns. Template `dataset/output.csv`: header only.
 
@@ -50,14 +51,17 @@ Source spec = `problem_statement.md` + `SUBMISSION.md`. Every requirement maps t
 | REQ-010 | `code.zip`: runnable agent+evaluator+prompts+deps+README (setup + one reproduce command), fresh archive, inspected + clean-extract rerun; exclude dataset/venv/caches/secrets/.git | 7 |
 | REQ-011 | `chat_transcript.zip`: root `log.txt` + `agent-trace.zip`; traces from finished sessions, sanitized, listed/verified | 7 |
 | REQ-012 | Upload (browser or MCP) → validate → exact-file final review → explicit confirmation → finalize → AI interview before deadline | 8 |
+| REQ-013 | Scored per-case traces (JSONL from first run) + run manifest reconciling output.csv ↔ evaluator ↔ usage report ↔ code.zip (same run_id + output SHA-256) | 1, 6, 7 |
+| REQ-014 | Determinism + entrypoint contract: integer cents, frozen ordering/JSON/CSV writing, documented `--data-dir/--out` layout, byte-identical clean-room rerun | 0, 1, 2, 6, 7 |
+| REQ-015 | Long-run safety for the 500-case run: per-case exception isolation, atomic writes, progress logging, resume skipping identical-hash completed cases | 1, 2, 6 |
 
-Coverage check: 12/12 requirements mapped (100%). Orphans: none — lanes like interview prep (Phase 8) and the early valid-checkpoint trace to REQ-012.
+Coverage check: 15/15 requirements mapped (100%, as amended after deep-research audit). Orphans: none — lanes like interview prep (Phase 8) and the early valid-checkpoint trace to REQ-012.
 
 ---
 
 ## Phase 0 — Clarify & explore `[S gate → G0]`
 
-- [ ] **BLOCKER (LLM lane only):** confirm LLM provider, model, API key availability, and cost budget for hybrid calls. Fallback if unavailable: deterministic creative handling from tags/copy fields, LLM lane descoped — record the decision here.
+- [x] **RESOLVED (2026-12-13):** No LLM API key available → deterministic-only shipped agent; LLM lane descoped to an off-by-default interface stub + schemas (never called in scored run); usage report = explicit zero-model report. Research basis: `research/2026-12-13_campaigns-agent/report.md` Finding 3. Phase 0 blocker removed.
 - [ ] [P-A] Schema pass per SQLite file: columns beyond the first 8, keys, date fields (`reported_on`, `settles_on`, `effective_on`), `measurement_definition` values, `ad_source` values (campaign vs peer), brief format (30 files in `campaign_briefs/`)
 - [ ] [P-A] Trace 3 sample cases end-to-end by hand: request → brief → scopes → deliveries → ads → outcome/secondary reports; note which records exist by `as_of`
 - [ ] [P-B] Read `dataset/output_json.md` fully + `sample_output.csv` rows; write down exact JSON field shapes per column (this becomes the contract checker's spec)

@@ -31,6 +31,20 @@ Top-tier therefore means all four checklists in "The top-tier bar" below pass
 together — a perfect CSV with an indefensible interview, or beautiful code
 that cannot reproduce its CSV, is not top 0.1%.
 
+**Prior-edition published detail (hypothesis for December, not confirmed):**
+May 2026 published sub-weights — Code: architecture 30 / prompt-tool craft 30 /
+robustness 25 / rigor 15; Interview: depth-ownership 40 / problem-judgment 25 /
+communication 20 / honesty 15; Chat: ownership 35 / specificity 25 /
+iteration-verification 25 / safety 15 — plus tie-break Interview > Code >
+Output > Chat, and an output-justification cap (~70 for a right action with
+empty/generic/contradicting justification). Sources: HackerRank May blog
+("Behind the Scenes of HackerRank Orchestrate") and the official May criteria
+repo, via the deep-research report in `research/2026-12-13_campaigns-agent/`.
+Past-edition analyses also found the four signals weakly correlated (no pair
+Spearman >0.45 in May; every Top-10 was top-quartile on all four), which is
+the evidence behind "no weak signal". Treat all of this as a prior until
+December instructions say otherwise.
+
 ## How the agent works, end-to-end (per case)
 
 1. Read the request: `case_id`, `campaign_id`, `question`, `as_of`, deadline, budget, objective, success event, secondary metric/limit.

@@ -20,3 +20,12 @@ node_modules/
 .env
 .env.*
 *.log
+*.pem
+*.key
+
+# Local tool caches and database sidecars
+*.sqlite-wal
+*.sqlite-shm
+.pytest_cache/
+.coverage
+htmlcov/

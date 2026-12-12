@@ -1,0 +1,57 @@
+{
+  "version": "3.0.0",
+  "query": "End-to-end production-grade deep research for HackerRank Orchestrate December 2026 challenge Are the Campaigns Working: competition and scoring, problem and dataset mechanics, existing application gaps, LLM decision architecture (deterministic vs single-LLM vs judge vs hybrid under no API key), evaluator science, and best-solution build plan",
+  "mode": "ultradeep",
+  "started_at": "2026-12-12T19:10:33.554614+00:00",
+  "finished_at": "2026-12-12T19:18:53Z",
+  "assumptions": [
+    {
+      "assumption_id": "asm_00000001",
+      "text": "No LLM API key is available; the shipped agent must be fully deterministic, with any LLM integration only as an off-by-default LLM-ready interface for later activation, never required for the scored run.",
+      "materiality": "high",
+      "status": "user_confirmed"
+    },
+    {
+      "assumption_id": "asm_00000002",
+      "text": "Maximum exhaustive, web-heavy research with the repo/problem statement as primary truth.",
+      "materiality": "medium",
+      "status": "user_confirmed"
+    },
+    {
+      "assumption_id": "asm_00000003",
+      "text": "Top 0.1% means top 1 in 1000 by rank (aiming #1) as an internal quality bar; no official December cutoff score or participant count is published, and weights may vary by edition.",
+      "materiality": "high",
+      "status": "user_confirmed"
+    },
+    {
+      "assumption_id": "asm_00000004",
+      "text": "Past-edition published sub-rubrics, justification cap, correlation stats, and tie-break order are treated as priors, not confirmed December rules.",
+      "materiality": "high",
+      "status": "implicit"
+    },
+    {
+      "assumption_id": "asm_00000005",
+      "text": "Deadlines: submission ends 2026-12-13T12:30:00Z, AI interview closes 2026-12-13T13:30:00Z, results 2026-12-15 (Knowledge Base December timeline, confirmed by live MCP read-back).",
+      "materiality": "high",
+      "status": "evidence_validated"
+    },
+    {
+      "assumption_id": "asm_00000006",
+      "text": "Single-use upload URLs and secrets must never appear in research artifacts, logs, or the public repo; usage reporting for a zero-LLM run must honestly report zero model calls rather than fabricated tokens.",
+      "materiality": "medium",
+      "status": "implicit"
+    }
+  ],
+  "provider_config": {
+    "primary": "parallel sub-agents with web search/fetch plus local repo/dataset inspection",
+    "scholarly": null
+  },
+  "report_dir": "C:\\Hackathons\\Hackerrank Orchestrate\\December\\my-orchestrate-agent\\research\\2026-12-13_campaigns-agent",
+  "artifact_paths": {
+    "sources": "sources.jsonl",
+    "evidence": "evidence.jsonl",
+    "claims": "claims.jsonl",
+    "report": "report.md"
+  },
+  "continuation": null
+}
