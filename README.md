@@ -3,7 +3,7 @@
 Participant working repository for the HackerRank Orchestrate December 2026 challenge.
 
 - **Challenge:** [Are the Campaigns Working?](https://www.hackerrank.com/contests/hackerrank-orchestrate-december26/challenges/are-the-campaigns-working)
-- **Status:** Planning stage — see [`todo.md`](./todo.md) for the end-to-end plan, parallel lanes, and gate criteria. Agent implementation will live in `code/`.
+- **Status:** Deep research complete — see [`research/`](./research/README.md) for the evidence-backed report and [`todo.md`](./todo.md) for the Phase 0R spec freeze next. Deterministic-first agent (no LLM API key); implementation will live in `code/` (stdlib-only Python planned, entrypoint contract to be frozen in Phase 0R).
 - **Dataset:** `dataset/` contains the synthetic inputs provided with the official starter repository; keep them intact.
 - **Not tracked here:** the development transcript (`log.txt`), local tooling config, and generated submission artifacts (`output.csv`, `code.zip`, `chat_transcript.zip`) — see `.gitignore` and `SUBMISSION.md`.
 

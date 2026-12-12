@@ -59,16 +59,28 @@ Coverage check: 15/15 requirements mapped (100%, as amended after deep-research 
 
 ---
 
-## Phase 0 — Clarify & explore `[S gate → G0]`
+## Phase 0R — Spec freeze (replaces Phase 0) `[S gate → G0R]`
 
-- [x] **RESOLVED (2026-12-13):** No LLM API key available → deterministic-only shipped agent; LLM lane descoped to an off-by-default interface stub + schemas (never called in scored run); usage report = explicit zero-model report. Research basis: `research/2026-12-13_campaigns-agent/report.md` Finding 3. Phase 0 blocker removed.
-- [ ] [P-A] Schema pass per SQLite file: columns beyond the first 8, keys, date fields (`reported_on`, `settles_on`, `effective_on`), `measurement_definition` values, `ad_source` values (campaign vs peer), brief format (30 files in `campaign_briefs/`)
-- [ ] [P-A] Trace 3 sample cases end-to-end by hand: request → brief → scopes → deliveries → ads → outcome/secondary reports; note which records exist by `as_of`
-- [ ] [P-B] Read `dataset/output_json.md` fully + `sample_output.csv` rows; write down exact JSON field shapes per column (this becomes the contract checker's spec)
-- [ ] [P-C] Cutoff semantics decision: for each report type, what "available by `as_of`" means (`reported_on` ≤ cutoff? `settles_on` handling?) — validate against worked sample plans, record decision + evidence
-- [ ] [P-C] Budget reconciliation formula confirm from samples (`allocations sum + unallocated = budget_usd`?) and secondary-limit status field shapes
+Research-proven facts to encode (from `research/2026-12-13_campaigns-agent/report.md` Finding 2 — do not re-derive):
+- [x] Cutoff: latest `reported_on <= as_of` per (delivery, stage/event) and (delivery, metric); `settles_on` non-null ⇔ pending (null value); snapshots supersede, never sum/max. Validated 270/270 sample DM entries.
+- [x] Budget identity `allocations + unallocated = budget_usd` (37/37 samples); cap = min(scope cap remaining aggregate, latest-effective ad-limit, remaining budget) validated 59/59.
+- [x] Funding gate empirical: **all 59 funded sample allocations are primary-confirmed + secondary-confirmed + `meets_limit=true`** — default rule: fund only confirmed+meets candidates.
+- [x] DM emitted for every candidate in eligible scopes; primary = outcome-stage `success_event` exact; secondary = exact request metric name + operator (incl. 10 scored `>=`).
 
-**Gate G0 — go to Phase 1 only when:** 3 sample traces documented without gaps; output JSON shapes written down; cutoff + budget formulas confirmed against samples; LLM provider question answered or fallback explicitly accepted. *Check:* participant can explain the ID flow back in their own words.
+Decisions/spec tables still to freeze (participant input needed where marked ★):
+- [ ] ★ Allocation tie-break when primary values equal under budget pressure (samples contain only 1 tie group, both tied candidates unfunded — no empirical rule). *Proposed default:* primary asc → `scope_id` asc → `ad_variant_id` asc.
+- [ ] ★ `fits_deadline` rule for dated questions (no flight length in data; omit field unless a result date is stated — proposed default — and for dated cases estimate from observed lags or answer false).
+- [ ] Zero-outcome cost candidates (10 scored): `value=null, status=unavailable`, exclude from funding (cannot rank) — confirm in spec.
+- [ ] `varied`/`held_fixed` distillation rule from A/B prose (keyword-template extraction vs. prose fragments), validated on the 2 analyzed samples.
+- [ ] Signed-slot subtype probe (case_433/426 family): identify slot source before coding that branch.
+- [ ] Language-detection rule (copy text heuristic; scope `language` field is structured, ad copy is not).
+- [ ] Field-level contract table from `dataset/output_json.md` (required/optional/enum/nullability/conditional fields, extra-field policy) — becomes checker spec.
+- [ ] Entrypoint contract: proposed stdlib-only `py code/main.py --data-dir dataset --out output.csv` (confirm `py` launcher on this Windows box + Python version pin note).
+- [ ] Trace JSONL + run-manifest schemas (run_id, hashes, counters) written from first run.
+- [ ] Evaluator verdict taxonomy freeze (PASS/FAIL/INDETERMINATE/SUBOPTIMAL + reason codes, precedence) per `evaluation_rules.md`.
+- [ ] Module layout + lane owners freeze (`code/tests/` inside zip; single owner for `code/evaluation/main.py`).
+
+**Gate G0R — go to Phase 1 only when:** spec tables above are written; ≥3 sample cases' arithmetic reproduced from the spec (script/table); ★ decisions answered or defaults explicitly accepted by participant. *Check:* participant can explain ID flow + funding gate in their own words.
 
 ## Phase 1 — Deterministic tools core `[S gate → G1]` · Lane A leads, B/C parallel
 
@@ -86,57 +98,59 @@ Coverage check: 15/15 requirements mapped (100%, as amended after deep-research 
 - [ ] Row writer: exact header, compact single-line JSON arrays, UTF-8/LF; `python code/main.py` (final command to confirm) writes root `output.csv`
 - [ ] [P-D] Rationale + evidence-ref generation from retrieved record IDs (no freehand claims)
 
-**Gate G2:** 37/37 sample rows produced and pass the Phase-4 checker — *check:* checker output attached in log; participant reviews 2–3 sample plans for sanity.
+**Gate G2:** 37/37 sample rows pass contract checker **AND** semantic agreement report vs worked plans (allocations ±tolerance, unallocated, `meets_limit`, comparison status, evidence-ID subsets) with participant-reviewed exceptions; clean-room sample smoke test hash-stable across 2 runs; runtime extrapolated to 500 fits timeline — *check:* checker + agreement outputs in log.
 
-## Phase 3 — Creatives, comparisons, hybrid LLM `[S gate → G3]` · Lanes A+D parallel
+## Phase 3 — Creatives & comparisons (deterministic) + LLM seam stub `[S gate → G3]` · Lanes A+D parallel
 
 - [ ] Creative inspection: copy/CTA text, image/video tags + `media/` path; cite exact copy line / image detail / timestamp window (bounds from original video start)
 - [ ] Completed A/B: both arms explained (changed element, held-fixed, both metrics, plan impact); credit isolated element only when truly isolated; language checks both copy language and audience setting
 - [ ] Proposed tests: arms, held-fixed, decision rule on primary+secondary, cost = both arms + fees vs. post-rollout leftover, timing = delivery + reporting when a date is given
 - [ ] Peer handling: comparability test (goal/audience/window) before any benchmark claim; new-creative briefs (scene/headline/CTA) grounded in cited evidence
-- [ ] Hybrid LLM integration: structured-output prompts per need, **cache by campaign/creative** across cases, batch where possible, deterministic fallback on any LLM failure, per-call token logging. Load `prompt-testing` + `context-engineering` skills here.
+- [ ] Deterministic creative extraction (Lane D reassigned): copy/CTA text, tags, segment windows, per-100-playback CTA arithmetic; citation granularity = exact copy substring / segment window / image-detail tag present in DB — never claim a media file was viewed
+- [ ] LLM-ready seam only: `CreativeInspector`/`BriefExtractor`/`RationaleParaphraser` protocol stubs + JSON schemas, feature flag **off**, zero network calls in default run (no API key available). Load skills only if seam is activated later.
 
-**Gate G3:** every creative/comparison claim in sample rows traces to a cited record (spot-check by evaluator lane); test-cost arithmetic verified on samples that specify prices/dates; LLM spend so far within confirmed budget.
+**Gate G3:** every creative/comparison claim in sample rows traces to a cited record (spot-check by evaluator lane); test-cost arithmetic verified on samples that specify prices/dates; seam verified never called in default run (zero model calls in trace counters).
 
 ## Phase 4 — Contract checker + pytest `[S gate → G4]` · Lane B (parallel from Phase 1)
 
-- [ ] Checker asserts: exact header; parsed-record count = scored requests; every `case_id` exactly once; JSON parses as arrays of objects with guide fields; compact single-line cells; UTF-8/LF; allocations reference real ad/scope IDs; budget reconciliation; secondary-limit status present; evidence IDs exist
-- [ ] Pytest suite incl. *checker-teeth tests*: deliberately broken fixture rows (bad header, duplicate case, over-budget, ineligible scope, broken JSON) must be caught red
+- [ ] Checker asserts: exact header; parsed-record count = scored requests; every `case_id` exactly once; JSON parses as arrays of objects per frozen field-level schema (enums/nullability/conditional fields/extra-field policy); compact single-line cells; UTF-8/LF; allocations reference real eligible ad/scope IDs; exact-cent budget reconciliation (tolerance 0); secondary-limit status recomputed; evidence IDs resolve, belong to case chain, and are by-cutoff (checker layer — semantic support is evaluator's layer)
+- [ ] Pytest suite incl. *checker-teeth tests*: full mutant table must go red — bad header, duplicate/missing case, broken/pretty JSON, over-budget by $0.01, ineligible/other-case scope, cap breach by date, invented ID, real-but-wrong-case ID, post-`as_of` report, pending `null→0`, flipped `meets_limit`/operator, boundary `==limit` and `==as_of`, test-cost leaked into unallocated, fabricated timestamp/copy line; plus checker-code mutants (flip `<=`→`<` etc.)
 - [ ] `python-testing` + `test-driven-development` skills loaded; systematic-debugging on any red that should be green
 
-**Gate G4:** checker green on samples AND red on every broken fixture — *check:* pytest output in log. A checker that never fails is not done.
+**Gate G4:** checker green on samples AND red on every mutant fixture (survivors listed individually) AND a decision-wrong-but-contract-valid fixture passes checker but fails evaluator — *check:* pytest output in log. A checker that never fails is not done.
 
 ## Phase 5 — Evaluator `[S gate → G5]` · Lane C (parallel from Phase 3)
 
-- [ ] Per-case verdicts: Evidence / Reasoning / Decision with reasons + relevant steps → `code/evaluation/evaluation.md` (500 verdicts at full run)
-- [ ] Aggregate failure counts by category; fix agent/checker and **rerun**, never patch output rows
-- [ ] [P-E] Interview-defense notes drafted from real failures/limitations found (feeds Phase 8)
+- [ ] Per-case verdicts: Evidence / Reasoning / Decision with frozen taxonomy (`PASS/FAIL/INDETERMINATE/SUBOPTIMAL` + reason codes + precedence), reasons + relevant steps → `code/evaluation/evaluation.md` (500 verdicts at full run); evaluator recomputes metrics/cutoffs/caps independently (separate query paths where feasible)
+- [ ] Aggregate metrics by axis, reason code, objective, secondary operator, campaign, and question features (test price/deadline, peer, video, pending); claim-support rate from atomic-claim decomposition; fix agent/checker and **rerun**, never patch output rows
+- [ ] [P-E] Interview-defense notes → named file `interview_defense.md` (repo root) drafted from real failures/limitations found (feeds Phase 8)
 
-**Gate G5:** 500/500 verdicts present at full run; spot-check confirms flawed fixture plans get failing verdicts (no rubber-stamp); participant reviews the top failure categories.
+**Gate G5:** 500/500 verdicts present at full run; flaw-injection fixtures fail on the correct axis/reason AND all 37 worked samples pass without unjustified FAIL (no rubber-stamp either direction); participant reviews top failure categories + slice table.
 
 ## Phase 6 — Full 500 run + usage report `[S gate → G6]` · Lane A main, others verify
 
-- [ ] Run the full scored set (hybrid LLM with caching); record run timestamp/ID in working notes + `log.txt`
-- [ ] `evaluation/usage_report.md` from **this exact run**: providers/models, call counts, input/output tokens, totals, per-request averages, estimated costs (per-model breakdown if multiple)
-- [ ] Re-run checker + evaluator on the final `output.csv`; live MCP `validate_orchestrate_submission` read-back
+- [ ] Run the full scored set deterministically (resumable, per-case isolation, progress per 50); finalize run manifest (run_id, UTC timestamp, command, HEAD, SHA-256 of `output.csv`, row count, model counters = explicit zero)
+- [ ] `evaluation/usage_report.md` rendered **from the manifest**: provider/model = none, calls/tokens/cost = 0 with per-request averages 0, deterministic runtime/environment, run_id + output hash reconciliation
+- [ ] Re-run checker + evaluator + determinism rerun (SHA-256 identical) on the final `output.csv`; live MCP `validate_orchestrate_submission` read-back
 
-**Gate G6:** checker fully green on 500; evaluator complete; usage numbers provably from this run (same run ID/tokens reconciled). Internal target: candidate ready **≥3h before** submission close.
+**Gate G6:** checker fully green on 500; evaluator complete; usage report reconciles to manifest run_id/output hash; rerun hash-identical. Internal target: candidate ready by **09:30 UTC** (≥3h before submission close).
 
 ## Phase 7 — Package `[S gate → G7]` · Lane E (only on explicit preparation request)
 
 - [ ] Valid-checkpoint rule: as soon as a *complete* set passes G4/G6 checks, package it as the checkpoint submission (upload replaces later; finalization is what locks)
-- [ ] `code.zip`: stage clean `submission-stage/` from `code/` contents; fresh ZIP (move old aside); include README (setup + one reproduce command + comparisons/evaluator explanation + nondeterminism/costs), deps/lockfiles, prompts, both evaluation reports, scored traces per `SUBMISSION.md`; exclude dataset, venv, caches, `.git`, secrets, nested zips
-- [ ] Clean-room test: extract ZIP to a fresh dir, run documented command with kickoff inputs supplied, confirm it regenerates a checker-green CSV
-- [ ] `chat_transcript.zip`: finish sessions first, export traces per `agent_trace_instructions.md` (OpenCode: `opencode session export <id>`, sanitize if supported), build `agent-trace.zip` then outer zip with `log.txt` at root; list + open-verify both archives
+- [ ] `code.zip`: scripted allowlist packager (Python `zipfile`) from clean `submission-stage/` built only from tracked `code/` contents (clean `git status` + HEAD recorded in manifest); fresh ZIP (move old aside); include solution README (setup + one reproduce command + comparisons/evaluator explanation + "fully deterministic, zero model calls/costs" reproducibility statement), dependency manifest (stdlib-only statement or pins), both evaluation reports, scored traces JSONL; exclude dataset, venv, caches, `.git`, secrets, nested zips; assert member sizes ≤52,428,800 bytes/slot
+- [ ] Clean-room test: extract ZIP to a fresh dir *outside* the repo, supply dataset only at the documented layout location, run documented command from extracted root, confirm regenerated CSV is **SHA-256-identical** to submitted `output.csv` and checker-green
+- [ ] `chat_transcript.zip` (two-pass): finish sessions first, export traces per `agent_trace_instructions.md` (OpenCode: `opencode session export <id>`, sanitize if supported), build `agent-trace.zip` then outer zip with `log.txt` at root; list + open-verify both; after uploading, re-export including the packaging session if feasible and replace `chat-transcript` pre-final (or disclose in `log.txt` that the upload session postdates the transcript)
 
-**Gate G7:** `unzip -l`-style listings inspected; clean-room rerun passes; secrets scan (`secrets-exposure-review`) clean. Participant reviews file list + sizes (≤50 MB each) before any upload.
+**Gate G7:** ZIP listings inspected member-by-member; clean-room hash-identical rerun; secrets scan (`secrets-exposure-review`) clean over repo + staged transcript; participant reviews file list + SHA-256 hashes + sizes before any upload.
 
 ## Phase 8 — Upload → finalize → interview `[S gate → done]` · Lane A main, E/F support
 
 - [ ] Live requirements re-read via MCP (`get_orchestrate_submission`); state each slot's limit + formats
 - [ ] Per slot: fresh single-use upload URL → run returned command **once** (never log/share the URL) → `code-zip` then complete step `code`; `output-csv` then complete step `output-csv`; `chat-transcript` then validate. Failure/drop → new URL, retry once
 - [ ] Replacements allowed pre-final with fresh URLs; revalidate after any change; changed files invalidate any pending final review
-- [ ] Final review: `validate` → exact-file review (account/files/warnings) → explain the lock → **wait for a new explicit participant yes** → finalize with handle + `confirmed:true` → read status back
+- [ ] Browser fallback written alongside MCP path (same exact-file review discipline; if MCP fails late, browser upload must be executable without inventing steps)
+- [ ] Final review: `validate` → exact-file review (account/files/SHA-256 hashes/warnings) → explain the lock → **wait for a new explicit participant yes** → finalize with handle + `confirmed:true` → read status back. Target: finalized by 11:00 UTC
 - [ ] AI interview: start immediately after finalizing, well before 13:30 UTC close; debrief notes from Lane C/E
 
 **Gate (done):** submission status read back as completed + interview completed/links captured. File upload alone is NOT completion.
@@ -150,11 +164,11 @@ Main agent integrates all lanes and owns gates. Sub-agents get **disjoint files 
 | Lane | Work | Files owned | Can run parallel with |
 |---|---|---|---|
 | A — Data/tools/planner (main agent) | Phases 1–3 core, 6 run, 8 upload | `code/main.py`, planner modules | B, C, E, F |
-| B — Checker/tests | Phase 4 (from Phase 1), fixture teeth tests | `code/checker*`, `tests/` | A, C, E, F |
-| C — Evaluator | Phase 5, failure analysis (from Phase 1 skeleton) | `code/evaluation/` | A, B, E, F |
-| D — Creative/LLM | Phase 3 prompts, caching, token logging | `code/prompts*`, LLM client module | A (tools), B, C |
+| B — Checker/tests | Phase 4 (from Phase 1), fixture teeth tests | `code/checker.py`, `code/tests/` (inside zip) | A, C, E, F |
+| C — Evaluator | Phase 5, failure analysis (from Phase 1 skeleton) | `code/evaluation/` (single owner incl. `main.py`) | A, B, E, F |
+| D — Creative extraction (deterministic) | Phase 3 tag/copy/segment extraction + LLM seam stub (off, never called) | `code/creative*`, seam stub module | A (tools), B, C |
 | E — Docs/packaging | Solution README draft, Phase 7 staging/listing checks | `code/README.md`, `submission-stage/` (Phase 7 only) | A–D, F |
-| F — Interview prep | Defense notes, limitation list (from Phase 5) | notes file participant approves | A–E |
+| F — Interview prep | Defense notes, limitation list (from Phase 5) | `interview_defense.md` (repo root) | A–E |
 
 Sequential spine (never parallel-skipped): G0 → tools → samples pass → checker teeth → full run → packaging → upload → exact review → finalize → interview.
 
@@ -175,20 +189,21 @@ Sequential spine (never parallel-skipped): G0 → tools → samples pass → che
 - [x] A/B isolation rule; completed vs proposed tests; peer comparability
 - [x] Output contract shape (8 columns, JSON arrays, `null` vs `0`) at awareness level — detail in Phase 0
 - [x] Evaluator = Evidence / Reasoning / Decision per case; samples first, then 500
-- [x] Submission = 3 files (code.zip / output.csv / chat_transcript.zip), 50 MB each; finalize locks files; interview required after
-- [x] Scoring signals (30/30/30/10, may vary); no official top-0.1% cutoff published
-- [x] Own-repo setup, `.agents` skills, transcript discipline, MCP hybrid runtime decision
-- [ ] Still to learn in Phase 0: exact JSON field shapes per column, cutoff semantics per report type, budget reconciliation formula
+- [x] Submission = 3 files (code.zip / output.csv / chat_transcript.zip), 52,428,800 bytes each; finalize locks files; interview required after
+- [x] Scoring signals (30/30/30/10, may vary); no official top-0.1% cutoff published; past-edition sub-rubrics/tie-break as priors (see `evaluation_rules.md` annex)
+- [x] Own-repo setup, `.agents` skills, transcript discipline, MCP **deterministic-first** runtime decision (no API key)
+- [x] Proven by research: cutoff = latest `reported_on <= as_of`; budget identity; cap formula; funding gate (all 59 funded samples confirmed + meets_limit)
+- [ ] Still to freeze in Phase 0R: exact JSON field shapes per column (transcription task), tie-break, `fits_deadline`, signed-slot subtype, language rule
 - [ ] Still to learn in Phase 3: how creative evidence (tags/media/video segments) maps to specific sample cases
 
 ## Risks / unknowns register
 
 | Risk | Impact | Mitigation / gate |
 |---|---|---|
-| LLM provider/key/model/budget unconfirmed | Hybrid lane blocks; token report wrong | Phase 0 blocker (LLM lane); deterministic fallback descopes LLM |
-| Cutoff semantics (`reported_on` vs `settles_on`) misread | Future-data leakage, invalid decisions | G0 decision validated on worked samples |
-| Secondary-metric forecasting for pending outcomes | Wrong limit verdicts | Phase 0/2: `null` pending vs measured `0`; never invent values |
-| Full-run time/cost blowout (500 hybrid calls) | Miss deadline | Caching by campaign/creative, batching; G3 spend check; G6 timebox |
+| LLM provider/key/model/budget unconfirmed | Hybrid lane blocks; token report wrong | **Resolved:** no API key → deterministic-only shipped agent, LLM seam stub off; explicit zero-model usage report (Phase 0R) |
+| Cutoff semantics (`reported_on` vs `settles_on`) misread | Future-data leakage, invalid decisions | Proven rule (latest `reported_on <= as_of`, 270/270 samples); freeze per-source table at G0R, shared by planner/checker/evaluator |
+| Secondary-metric forecasting for pending outcomes | Wrong limit verdicts | Empirical gate: fund only confirmed + meets_limit (59/59 samples); pending = `null`, never invented |
+| Full-run time blowout / crash mid-run (500 cases) | Miss deadline, lost work | Deterministic resumable runner: per-case isolation, atomic writes, progress logging, resume skipping identical-hash cases; G2 runtime extrapolation |
 | Parallel agents edit-conflict | Corrupted code | Disjoint file ownership (map above); main agent integrates + verifies |
 | Packaging includes dataset/secrets | Invalid/leaky `code.zip` | Phase 7 exclusion list + clean-room rerun + secrets scan |
 

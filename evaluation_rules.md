@@ -38,8 +38,11 @@ communication 20 / honesty 15; Chat: ownership 35 / specificity 25 /
 iteration-verification 25 / safety 15 — plus tie-break Interview > Code >
 Output > Chat, and an output-justification cap (~70 for a right action with
 empty/generic/contradicting justification). Sources: HackerRank May blog
-("Behind the Scenes of HackerRank Orchestrate") and the official May criteria
-repo, via the deep-research report in `research/2026-12-13_campaigns-agent/`.
+("Behind the Scenes of HackerRank Orchestrate",
+https://www.hackerrank.com/blog/behind-the-scenes-of-hackerrank-orchestrate)
+and the official May criteria repo
+(https://github.com/interviewstreet/hackerrank-orchestrate-may26/blob/main/evalutation_criteria.md),
+via the deep-research report in `research/2026-12-13_campaigns-agent/` (accessed 2026-12-12).
 Past-edition analyses also found the four signals weakly correlated (no pair
 Spearman >0.45 in May; every Top-10 was top-quartile on all four), which is
 the evidence behind "no weak signal". Treat all of this as a prior until
