@@ -1,3 +1,14 @@
+# Are the Campaigns Working? — Orchestrate Agent
+
+Participant working repository for the HackerRank Orchestrate December 2026 challenge.
+
+- **Challenge:** [Are the Campaigns Working?](https://www.hackerrank.com/contests/hackerrank-orchestrate-december26/challenges/are-the-campaigns-working)
+- **Status:** In progress — problem-statement reading stage. Agent implementation will live in `code/`.
+- **Dataset:** `dataset/` contains the synthetic inputs provided with the official starter repository; keep them intact.
+- **Not tracked here:** the development transcript (`log.txt`), local tooling config, and generated submission artifacts (`output.csv`, `code.zip`, `chat_transcript.zip`) — see `.gitignore` and `SUBMISSION.md`.
+
+---
+
 # HackerRank Orchestrate - December 2026
 
 ## Are the Campaigns Working?
