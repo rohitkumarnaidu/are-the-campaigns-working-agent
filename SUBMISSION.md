@@ -1,9 +1,8 @@
 # December 2026 Orchestrate submission
 
-> **Packaging in this repo:** use `py code/package.py` (scripted allowlist
-> packager, see `todo.md` Phase 7) as the only packaging route. The manual
-> `zip`/`Compress-Archive` recipes below are superseded for this Windows
-> build; all file requirements (names, contents, slots) are unchanged.
+> **Planned packaging route:** `py code/package.py` is a Phase 7 deliverable,
+> not yet present. Do not package until implementation is explicitly
+> authorized and that allowlist packager exists and has passed its checks.
 
 Use this guide for the December submission filenames and archive contents. Prepare these three files at the repository root and keep them out of version control.
 
@@ -19,21 +18,7 @@ Include the runnable agent, evaluator, and tool code, plus prompts, runtime conf
 
 Stage the files in a clean directory. Exclude installed dependencies such as `node_modules/` and virtual environments, caches, build artifacts, editor files, `.git/`, the supplied dataset, generated submissions, and unrelated files. Include dependency declarations so the evaluator can install what the solution needs. Keep API keys, `.env` files with credentials, and private keys out of the archive.
 
-Create a fresh ZIP from the staged files. Put the solution files directly in `code.zip`. Do not put a second ZIP or another archive inside it. Move any earlier `code.zip` aside before running the command for your platform from a clean `submission-stage/` directory inside the checkout:
-
-**macOS and Linux**
-
-```bash
-zip -r ../code.zip .
-```
-
-**Windows PowerShell**
-
-```powershell
-Compress-Archive -Path .\* -DestinationPath ..\code.zip -Force
-```
-
-Use a fresh archive each time. Before uploading, inspect the file list and extract the ZIP to a clean directory. Check that the README, entry point, and dependency files are present and that the documented run command can regenerate the CSV when given the kickoff inputs.
+When Phase 7 is authorized and the planned packager exists, create a fresh archive using `py code/package.py`. Put solution files directly in `code.zip`; do not include another ZIP or archive inside it. The packager must stage only approved files and produce a fresh archive. Before uploading, inspect the file list and extract the ZIP to a clean directory. Check that the README, entry point, and dependency files are present and that the documented run command can regenerate the CSV when given the kickoff inputs.
 
 ## Output CSV
 

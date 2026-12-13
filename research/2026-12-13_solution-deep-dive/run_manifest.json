@@ -1,0 +1,25 @@
+{
+  "version": "3.0.0",
+  "query": "Deep dive: HackerRank Orchestrate December 2026 'Are the Campaigns Working?' — competition mechanics, problem/dataset forensics, existing applications, LLM-vs-deterministic reasoning, and production build playbook",
+  "mode": "ultradeep",
+  "started_at": "2026-12-13T04:02:14.037892+00:00",
+  "finished_at": "2026-12-13T04:28:46.993440+00:00",
+  "assumptions": [
+    "Scored allocator remains deterministic; LLM seam is off.",
+    "Prior-edition scoring evidence is not treated as a December guarantee.",
+    "Local dataset claims refer only to supplied files and census scripts.",
+    "Lane-specific exports were unavailable; synthesis uses local census, governing repository instructions, and registered sources."
+  ],
+  "provider_config": {
+    "primary": "search-cli",
+    "scholarly": null
+  },
+  "report_dir": "C:\\Hackathons\\Hackerrank Orchestrate\\December\\my-orchestrate-agent\\research\\2026-12-13_solution-deep-dive",
+  "artifact_paths": {
+    "sources": "sources.jsonl",
+    "evidence": "evidence.jsonl",
+    "claims": "claims.jsonl",
+    "report": "report.md"
+  },
+  "continuation": null
+}

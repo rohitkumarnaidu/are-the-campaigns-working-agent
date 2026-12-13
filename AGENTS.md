@@ -124,12 +124,19 @@ table, sources, and what was deliberately not vendored.
   `verification-before-completion`
 - **Docs/review/packaging:** `code-documenter`, `code-reviewer`,
   `secrets-exposure-review` (before any commit, push, or zip)
-- **Deep research:** `deep-research` — load it whenever a question needs
-  multi-source, citation-tracked research (competition, problem mechanics,
-  architecture or evaluator choices) instead of a quick answer; best
-  practices here mean evidence-backed reports in `research/`, not guesses.
-  Surface material assumptions and ask the participant before launching
-  expensive/deep research rounds.
+- **Deep research (standing method, every conversation):** `deep-research`
+  is the default for any material question that needs multi-source,
+  citation-tracked evidence — competition rules, problem interpretation,
+  architecture, LLM choice, evaluator design, existing applications, or
+  "what is the best approach". Load it proactively, not only when the
+  participant says "deep research"; never answer a material question from
+  memory when evidence is reachable. Produce reports under
+  `research/<date>_<topic>/` with `report.md` plus the skill's
+  `sources.jsonl`, `evidence.jsonl`, `claims.jsonl`, and `run_manifest.json`;
+  add `blueprint.md` when the output drives build decisions. Surface
+  material assumptions and ask the participant before launching long
+  rounds. Research output feeds `todo.md` decisions; it never overrides
+  `problem_statement.md`, `SUBMISSION.md`, or dataset integrity.
 
 `.agents/skills/` is capped at **30 skills**, with one approved exception:
 `deep-research` (31 total, participant-approved 2026-12-12). Replace an

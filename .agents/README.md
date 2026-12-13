@@ -39,8 +39,29 @@ with those, the project documents win.
 | `loop-engineering` | Planner/LLM loop convergence: cycle detection, loop-breaking, circuit breakers, deterministic fallbacks. | Copied from the system skill store (`~/.agents/skills/loop-engineering`). |
 | `ai-agent-testing` | Broad agent tests: goals, state, planning, recovery, safety boundaries. | Copied from the system skill store (`~/.agents/skills/ai-agent-testing`). |
 | `agent-evals-reinforcement` | Trajectory scoring and prompt/policy optimization loop for improving evaluator pass rates. Advanced — use only if the evaluator loop needs it. | Copied from the system skill store (`~/.agents/skills/agent-evals-reinforcement`). |
-| `agent-long-running-testing` | Checkpoint/resume/cancel/duplicate/timeout discipline for the long 500-case hybrid run. | Copied from the system skill store (`~/.agents/skills/agent-long-running-testing`). |
-| `deep-research` | Citation-tracked deep research for competition, problem-mechanics, architecture, and evaluator questions — evidence-backed reports in `research/` instead of guesses. Load whenever a question needs multi-source research for better practice. | Copied from the system skill store (`~/.agents/skills/deep-research`), incl. methodology/report-assembly reference files, templates, and validation scripts. Participant-approved exception above the 30 cap (31 total). |
+| `agent-long-running-testing` | Checkpoint/resume/cancel/duplicate/timeout discipline for the long 500-case scored run. | Copied from the system skill store (`~/.agents/skills/agent-long-running-testing`). |
+| `deep-research` | **Standing research method for every conversation.** Citation-tracked multi-source research for competition rules, problem mechanics, architecture, LLM choice, existing applications, evaluator design, and "best approach" questions — evidence-backed reports in `research/` instead of guesses. Load proactively whenever a material question needs more than 1-2 searches, not only when the participant says "deep research". | Copied from the system skill store (`~/.agents/skills/deep-research`), incl. methodology/report-assembly reference files, templates, and validation scripts. Participant-approved exception above the 30 cap (31 total). |
+
+## Standing research rule
+
+`deep-research` is this repo's default method for material questions that
+need multi-source evidence: competition rules, problem interpretation,
+allocation/metric design, architecture, LLM/Gemini choices, evaluator
+science, existing-application comparisons, and production build practices.
+Load it in every conversation where such a question appears — do not wait to
+be reminded.
+
+- Reports live in `research/<YYYY-MM-DD>_<topic>/` with `report.md` and the
+  skill's `sources.jsonl`, `evidence.jsonl`, `claims.jsonl`, and
+  `run_manifest.json`; add `blueprint.md` when findings must drive build
+  decisions.
+- Every load-bearing claim carries a citation to a registered source or a
+  reproducible local measurement. No invented numbers, dates, or URLs.
+- Research output feeds `todo.md` decisions (and may correct it), but it never
+  overrides `problem_statement.md`, `SUBMISSION.md`, or dataset integrity.
+- Run rounds in parallel lanes when independent; the main agent integrates,
+  validates, and records the outcome in `log.txt`. Ask the participant before
+  expensive/long rounds.
 
 ## Missing skills: searched and installed
 

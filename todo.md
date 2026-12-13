@@ -19,9 +19,12 @@ Challenge: https://www.hackerrank.com/contests/hackerrank-orchestrate-december26
 - Priority: **valid submission checkpoint AND quality, in parallel lanes** — a complete valid set is checkpointed early, quality lanes keep improving and replace files before final submission. Multiple sub-agents in parallel wherever work is independent (see Parallel map). Final submission still requires exact-file review + a new explicit participant confirmation.
 
 **How to use this file:** every conversation starts by reading the current
-phase and last gate here, and ends by updating checkboxes. **No phase starts
-until the previous gate's criteria are checked with executed evidence and the
-participant confirms.** See AGENTS.md → "Every-conversation protocol".
+phase and last gate here, and ends by updating checkboxes. Routine phase gates
+advance on executed evidence under the dated 2026-12-13 exception recorded in
+AGENTS.md; the main agent reports that evidence in the log. Participant
+confirmation remains required for ★ Phase-0R decisions, packaging/valid-
+checkpoint upload, final upload, finalization, and any red-gate waiver. See
+AGENTS.md → "Every-conversation protocol".
 
 Status key: `[ ]` todo · `[~]` in progress · `[x]` done with evidence noted.
 
@@ -33,6 +36,7 @@ Status key: `[ ]` todo · `[~]` in progress · `[x]` done with evidence noted.
 - [x] Project `.agents/skills/` (31 skills incl. approved `deep-research` exception) + index; `AGENTS.md` rewritten; `log.txt` transcript running every turn
 - [x] Problem statement read end-to-end; dataset inventory taken (tables/rows/columns below)
 - [x] **Deep research complete** — 5 parallel lanes synthesized in `research/2026-12-13_campaigns-agent/report.md` (58 sources, 55 evidence rows, validators passed). Key proven facts: cutoff = latest `reported_on <= as_of`; budget identity holds 37/37 samples; allocation subtypes + cap formula validated on samples.
+- [~] **Solution deep-dive research drafted; claim-support gate open** — lane analyses A–E, `report.md`, `blueprint.md`, and JSONL artifacts exist under `research/2026-12-13_solution-deep-dive/`. Structure validation passes and URL checks passed for 60/72 references; the latest lexical claim run marked 119 factual claims unsupported and 7 partial/review, so manual citation/evidence repair remains before calling this round fully verified. Do not treat the advisory local citation checks as a clean gate.
 - [ ] **Phase 0R next** — spec freeze (allocation/cutoff/metric/entrypoint/trace/manifest/evaluator design) before coding. No solution code written yet (`code/main.py` and `code/evaluation/*` are still 0-byte starters).
 
 Dataset inventory (verified): `case_scopes` 1239 rows · `ad_limits` 792 · `ads` 221 · `delivery_report` 2155 · `outcome_reports` 4571 · `secondary_reports` 2193 · `ab_tests` 210 · `video_segment_metrics` 594 (one table per SQLite file). Requests: scored 500 rows, samples 37 rows; columns include `case_id, campaign_id, question, as_of, decision_deadline, budget_usd, objective, success_event, outcome_value_usd, incentive_cost_usd, secondary_metric, secondary_operator, secondary_limit_pct`. Sample output: 37 rows, exact output columns. Template `dataset/output.csv`: header only.
@@ -265,9 +269,9 @@ Sequential spine (never parallel-skipped): G0 → tools → samples pass → che
 ## Every-conversation protocol (standing rule — also in AGENTS.md)
 
 1. **Start:** read this file's Current snapshot + last gate; state in one line where we are and the proposed next step.
-2. **Confirm before:** starting a new phase, any LLM spend, packaging, uploading, finalizing, deleting, or pushing public changes — ask the participant; silent phase-jumps are not allowed.
+2. **Confirm before:** ★ Phase-0R decisions, any LLM spend, packaging, uploading, finalizing, deleting, pushing public changes, or waiving a red gate. Under the dated 2026-12-13 exception recorded in AGENTS.md, routine phase gates advance on executed evidence and are reported in the log; do not ask again for routine gates.
 3. **During:** load the mapped `.agents` skills; sub-agents stay in their lane/files and log as themselves.
-4. **End:** run the phase's checks and show real output; update checkboxes here; append the `log.txt` entry; ask the participant to confirm before the next phase.
+4. **End:** run the phase's checks and show real output; update checkboxes here; append the `log.txt` entry. Routine gates may advance on executed evidence under today's exception; pause for the participant-held confirmations in step 2.
 
 ---
 
@@ -280,8 +284,8 @@ Sequential spine (never parallel-skipped): G0 → tools → samples pass → che
 - Text-field agreement added to G2/G5: required fact slots present, cited creative detail present, comparison changed/fixed fields present, exact substring/ID support; unsupported prose stays INDETERMINATE with scored-set count reported. Verification: agreement report incl. text fields at G2, slice counts at G5.
 - Time-triggered drop order: if behind timeline, defer first checker-code mutants and nonessential aggregates, then freeze features; if timed mock fails, remaining work limits to code/README/log alignment + packaging. Verification: drop order executed/recorded in log if triggered.
 - Governance reconciliation: Every-conversation protocol steps amended so the dated deadline exception overrides routine confirmations today, while ★ decisions, packaging/upload, finalize, and red-gate waivers remain participant-confirmed.
-- UC-CEO-1 (from CEO R1, PENDING Phase 4 gate): G0R timebox excludes field-level contract and most freeze items lack recorded one-line defaults — original requirement preserved until participant decides default-on-expiry text per item.
-- UC-CEO-2 (from CEO R2, PENDING Phase 4 gate): "checkpoint early" vs checkpoint defined only after G4/G6 — original checkpoint text preserved until participant decides checkpoint-grade bundle definition or explicit no-early-fallback statement.
+- UC-CEO-1 (from CEO R1): **RESOLVED** by participant decisions recorded at lines 16 and 19. The ≤60-minute timebox applies; recorded one-line defaults freeze at expiry, but the field-level contract must be complete before Phase 2 serialization. Completing the contract table remains open work, not an unresolved policy choice.
+- UC-CEO-2 (from CEO R2): **RESOLVED** by participant decisions recorded at lines 19 and 103. A checkpoint-grade bundle is sample-mode G4 plus clean-room subprocess proof of main/checker/evaluator; prove it early in the build. This does not authorize upload, which waits for a G6 candidate.
 - Taste (provisional): deferred LLM machinery labelled "post-lock roadmap — not built and not tested" (d1); routing traces emitted by planner/tool branches themselves with branch counts + Phase 5 trace-agreement check (d2/uc4 scope retained); sample-extrapolated defaults labelled hypotheses with scored-set diagnostic hand-traces for rare objective/operator/pending combinations (d3).
 <!-- /autoplan-accepted:ceo -->
 
@@ -297,7 +301,7 @@ Sequential spine (never parallel-skipped): G0 → tools → samples pass → che
 - Transcript packaging PowerShell block frozen: `py -m zipfile -c/-l/-t` forms plus OpenCode export with UTF-8-safe redirection (`| Out-File -Encoding utf8` or native flag), replacing bash-only forms in participant-facing docs.
 - Flag wording corrected: shared `--data-dir`/`--out` on all three tools; evaluator additionally `--manifest`/`--traces` (not "identical flags").
 - Taste (provisional, d4): `--llm off` flag + refuses-on behavior documented in code/README and Phase 1 `--help` scope at skeleton time.
-- UC-DX-1/UC-DX-2 (= CEO UC-CEO-1/2, PENDING Phase 4 gate): G0R timebox/defaults text and checkpoint-grade bundle definition preserved undecided here.
+- UC-DX-1/UC-DX-2 (= CEO UC-CEO-1/2): **RESOLVED** by participant decisions at lines 16, 19, and 103; see the CEO rows above. Finishing the field contract and proving the checkpoint bundle remain open implementation obligations.
 <!-- /autoplan-accepted:dx -->
 
 ### Eng re-review (2026-12-13, updated plan) — accepted obligations
@@ -318,6 +322,7 @@ Sequential spine (never parallel-skipped): G0 → tools → samples pass → che
 - Exit/progress table frozen per tool (main 0/1/2 incl. errors=N; checker 0/1/2; evaluator 0 completed incl. FAIL verdicts/1/2); progress to stderr; atomic temp file in --out directory; locked-output fixture tested.
 - Test mapping adopted in Phase 4 text (flow -> test -> where, replacing the absent T1-T26 claim): CLI subprocess, brief index, core cutoff, metrics per objective, allocation caps, creative substring, A/B + language, proposed-test cost/time, serializer bytes, checker teeth, gate separation, evaluator both-directions, seam-off CLI, error paths, artifact non-clobber, packaging/clean-room, transcript/secrets scan, usage reconciliation.
 - Taste (provisional, d5): run_id deterministic (truncated SHA-256 of canonical config + dataset hashes + argv), UTC timestamp informational only and excluded from run_id and hash comparisons; manifest itself never hashed by checker/evaluator.
-- UC-ENG-1 (from ENG-14, PENDING Phase 4 gate): scope cuts — invented-ID seam fixture deferred post-lock, checker-code mutants non-gating dev-only, REQ-015/resume conditional on measured trigger — original gating text preserved until participant decides.
-- UC-ENG-2 (= CEO UC-CEO-1/2, PENDING Phase 4 gate): field-level contract must freeze before Phase 2 serializer (samples majority shape 266/4 case_01 exception stated), and checkpoint-grade bundle definition (sample-mode G4 + clean-room subprocess of all three tools) — preserved undecided here.
+- UC-ENG-1 (from ENG-14): **RESOLVED** by participant decision at line 19. The invented-ID seam fixture is deferred post-lock; checker-code mutants are development-only and non-gating; resume/cache requires its recorded measurement trigger. These are settled scope decisions.
+- UC-ENG-2 (= CEO UC-CEO-1/2): **RESOLVED as policy** by participant decisions at lines 16, 19, and 103. The field-level contract must be complete before Phase 2 serialization; the checkpoint bundle is sample-mode G4 plus clean-room subprocess proof of all three tools. Completion and proof remain required work, not pending decisions.
 <!-- /autoplan-accepted:eng -->
+## Review record

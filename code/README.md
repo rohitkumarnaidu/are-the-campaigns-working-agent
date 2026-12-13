@@ -75,15 +75,14 @@ Checker failures print `<case_id> <field> expected … got …` per line.
 | Symptom | Fix |
 | --- | --- |
 | Missing dataset dir/files | Pass `--data-dir` pointing at the folder containing the 8 `*.sqlite` files + `campaign_briefs/` |
-| `output.csv` locked (open in Excel) | Close the file, rerun the same command |
 | Python < 3.11 | Upgrade Python; startup check names the required floor |
 | Manifest/traces missing for evaluator | Run `main.py` first (writes `manifest.json` + `traces.jsonl`), then evaluator with matching `--manifest`/`--traces` |
 | `output.csv` locked (open in Excel) | Close the file, rerun the same command (atomic temp+replace write) |
 
 ## Layout (planned, frozen in Phase 0R)
 
-`main.py` CLI/batch loop · `data.py` loaders/cutoff · `metrics.py` ·
-`planner.py` · `creative.py` · `comparisons.py` · `serialize.py` ·
+`main.py` CLI/batch loop · `data.py` per-tool loaders · `core.py` shared pure
+cutoff/Decimal metrics/caps (no I/O) · `planner.py` · `creative.py` · `comparisons.py` · `serialize.py` ·
 `checker.py` · `config.py` · `package.py` · `evaluation/main.py` ·
 `tests/` (stdlib `unittest`; pytest dev-only). Run outputs `manifest.json` +
 `traces.jsonl` at the repo root; the packager copies traces into the zip at
